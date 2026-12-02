@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安捷倫氣相色譜（GC/GC-MS）管柱與耗材 50 題專家問答與故障診斷指南</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            agilent: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#0066b2',
+              600: '#005596',
+              700: '#00447a',
+              800: '#00335e',
+              900: '#002242',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.7); }
+    
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulse-subtle {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.03); opacity: 0.9; }
+    }
+    .ai-badge-pulse { animation: pulse-subtle 2.5s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans min-h-full flex flex-col transition-colors duration-200">
+
+  <!-- ================= TOP NAVBAR ================= -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center space-x-3 shrink-0 cursor-pointer" onclick="resetFilters()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 via-blue-700 to-indigo-800 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+          <i data-lucide="test-tube-2" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Agilent GC Hub</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300 rounded-full border border-sky-200 dark:border-sky-800">50 題指南</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Search Bar (Header View) -->
+      <div class="hidden sm:flex flex-1 max-w-xl relative">
+        <div class="relative w-full flex items-center">
+          <i data-lucide="search" class="absolute left-3.5 w-4 h-4 text-slate-400"></i>
+          <input 
+            type="text" 
+            id="searchInput"
+            placeholder="搜尋管柱型號、現象（如：鬼峰、拖尾、207/281、超惰性、老化...）"
+            class="w-full pl-10 pr-20 py-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-800 transition"
+          />
+          <button id="clearSearchBtn" class="hidden absolute right-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
+        <!-- Troubleshooting Wizard Trigger -->
+        <button onclick="toggleWizardModal(true)" class="hidden md:flex items-center space-x-1.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 transition">
+          <i data-lucide="activity" class="w-4 h-4 text-amber-500"></i>
+          <span>故障徵兆快速診斷</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" aria-label="切換深色模式" class="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+        </button>
+
+        <!-- Trigger AI Assistant Button -->
+        <button onclick="toggleAiDrawer(true)" class="ai-badge-pulse bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-md shadow-blue-500/20 transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>GC AI 專家諮詢</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Search Bar (Visible only on small screens) -->
+  <div class="sm:hidden px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 space-y-2">
+    <div class="relative w-full flex items-center">
+      <i data-lucide="search" class="absolute left-3.5 w-4 h-4 text-slate-400"></i>
+      <input 
+        type="text" 
+        id="mobileSearchInput"
+        placeholder="搜尋問題或關鍵字..."
+        class="w-full pl-10 pr-8 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </div>
+    <button onclick="toggleWizardModal(true)" class="w-full py-1.5 px-3 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center justify-center space-x-1.5">
+      <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-500"></i>
+      <span>開啟故障徵兆快速診斷</span>
+    </button>
+  </div>
+
+  <!-- ================= HERO BANNER ================= -->
+  <section class="bg-gradient-to-b from-sky-50/70 via-white to-slate-50 dark:from-slate-900/80 dark:via-slate-950 dark:to-slate-950 py-8 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="space-y-2 text-center sm:text-left">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 text-xs font-medium">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>安捷倫（Agilent）氣相色譜專家知識庫</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          氣相色譜（GC/GC-MS）管柱與耗材 50 題問答指南
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+          彙整自安捷倫技術講座與故障排查手冊，涵蓋管柱選型極性匹配、進樣口 UI 耗材、鬼峰源頭解析、異常峰形診斷與系統保養。
+        </p>
+      </div>
+
+      <!-- Quick Symptoms Selector Chips -->
+      <div class="w-full md:w-auto p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col space-y-2.5">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
+          <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+          <span>常見實驗室疑難徵兆快捷篩選：</span>
+        </span>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button onclick="quickSymptomSearch('鬼峰')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 transition">👻 鬼峰 / 干擾峰</button>
+          <button onclick="quickSymptomSearch('拖尾')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 transition">📉 拖尾峰</button>
+          <button onclick="quickSymptomSearch('基線')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 transition">📈 基線漂移/雜訊</button>
+          <button onclick="quickSymptomSearch('207')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 transition">🔬 m/z 207 碎片</button>
+          <button onclick="quickSymptomSearch('老化')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 transition">🔥 新柱老化法</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN LAYOUT ================= -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- LEFT SIDEBAR: CATEGORY NAVIGATION -->
+      <aside class="space-y-6">
+        <div class="sticky top-24 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between px-3 mb-3">
+            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">指南章節分類</h2>
+            <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400">50 題完整收錄</span>
+          </div>
+          
+          <nav class="space-y-1" id="sidebarCategoryNav">
+            <!-- Rendered by JS -->
+          </nav>
+
+          <hr class="my-4 border-slate-100 dark:border-slate-800" />
+
+          <!-- Interactive Wizard Tool Entry -->
+          <div class="px-2">
+            <button onclick="toggleWizardModal(true)" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center justify-between transition">
+              <span class="flex items-center space-x-2">
+                <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                <span>故障徵兆智慧診斷器</span>
+              </span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA: FAQ ACCORDIONS -->
+      <section class="lg:col-span-3 space-y-6">
+        
+        <!-- Header Info Bar -->
+        <div class="flex items-center justify-between bg-white dark:bg-slate-900 px-5 py-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm text-xs">
+          <div class="flex items-center space-x-2">
+            <span id="activeCategoryBadge" class="font-bold text-slate-900 dark:text-white">全部 50 題問答</span>
+            <span class="text-slate-400">•</span>
+            <span id="resultsCount" class="text-slate-500 dark:text-slate-400">載入中...</span>
+          </div>
+
+          <!-- Active Filter Tag if searching -->
+          <div id="searchFilterTag" class="hidden items-center space-x-1.5 px-2.5 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-lg text-[11px]">
+            <span>關鍵字：<strong id="currentSearchKey"></strong></span>
+            <button onclick="clearSearch()" class="hover:text-blue-900"><i data-lucide="x" class="w-3 h-3"></i></button>
+          </div>
+        </div>
+
+        <!-- Accordion Container -->
+        <div id="faqAccordionContainer" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 text-center sm:flex sm:items-center sm:justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center justify-center space-x-2 mb-4 sm:mb-0">
+        <div class="w-5 h-5 rounded bg-blue-600 flex items-center justify-center text-white font-bold text-[10px]">A</div>
+        <span class="font-semibold text-slate-700 dark:text-slate-300">安捷倫 (Agilent) GC/GC-MS 專家知識庫</span>
+        <span>© 2026 技術手冊線上互動版</span>
+      </div>
+      <div class="flex justify-center space-x-6">
+        <a href="#" onclick="setCategory('all'); return false;" class="hover:text-slate-700 dark:hover:text-slate-200">全部問答</a>
+        <a href="#" onclick="toggleWizardModal(true); return false;" class="hover:text-slate-700 dark:hover:text-slate-200">故障診斷</a>
+        <a href="#" onclick="toggleAiDrawer(true); return false;" class="hover:text-slate-700 dark:hover:text-slate-200">AI 專家對話</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= AI DRAWER ================= -->
+  <div id="aiDrawer" class="fixed inset-0 z-50 overflow-hidden pointer-events-none">
+    <div id="aiDrawerBackdrop" onclick="toggleAiDrawer(false)" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm opacity-0 transition-opacity duration-300 pointer-events-none"></div>
+
+    <div class="absolute inset-y-0 right-0 max-w-full flex pl-6">
+      <div id="aiDrawerPanel" class="w-screen max-w-md bg-white dark:bg-slate-900 shadow-2xl transform translate-x-full transition-transform duration-300 pointer-events-auto flex flex-col border-l border-slate-200 dark:border-slate-800">
+        
+        <!-- Drawer Header -->
+        <div class="p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm">Agilent GC 色譜 AI 專家</h3>
+              <div class="flex items-center space-x-1.5 text-[11px] text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Gemini 3.1 Flash 在線支援</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="toggleAiDrawer(false)" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Quick Prompts Chips -->
+        <div class="p-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700/60 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+          <span class="text-slate-400 font-medium whitespace-nowrap pl-1">快捷發問：</span>
+          <button onclick="sendQuickPrompt('質譜圖出現 m/z 207 碎片是甚麼原因？')" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 whitespace-nowrap text-slate-700 dark:text-slate-300 transition">
+            🔬 m/z 207 離子
+          </button>
+          <button onclick="sendQuickPrompt('新 GC 毛細管柱正確的老化步驟是什麼？')" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 whitespace-nowrap text-slate-700 dark:text-slate-300 transition">
+            🔥 新柱老化規範
+          </button>
+          <button onclick="sendQuickPrompt('分析 fatty acid (FAMEs) 該選 CP-Sil 88 還是 DB-FastFAME？')" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 whitespace-nowrap text-slate-700 dark:text-slate-300 transition">
+            🧪 FAMEs 異構體選柱
+          </button>
+        </div>
+
+        <!-- Chat History -->
+        <div id="chatMessages" class="flex-grow p-4 overflow-y-auto space-y-4 text-sm">
+          <div class="flex items-start space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shrink-0 mt-0.5">
+              <i data-lucide="bot" class="w-4 h-4"></i>
+            </div>
+            <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none p-3.5 text-slate-800 dark:text-slate-200 max-w-[85%] border border-slate-200/60 dark:border-slate-700/60">
+              您好！我是安捷倫色譜與質譜 AI 技術助理。我已學習完整的《安捷倫 GC/GC-MS 管柱與耗材 50 題問答指南》，包含選柱極性、UI 耗材、鬼峰排查與峰形異常。請隨時提出您的實驗室問題！
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+          <form id="chatForm" onsubmit="handleChatSubmit(event)" class="relative flex items-center">
+            <input 
+              type="text" 
+              id="chatInput" 
+              placeholder="請輸入色譜分析問題..."
+              class="w-full pl-4 pr-12 py-3 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              autocomplete="off"
+            />
+            <button 
+              type="submit" 
+              class="absolute right-2 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+          <div class="flex justify-between items-center mt-2 px-1 text-[11px] text-slate-400">
+            <span>Powered by Gemini 3.1 Flash</span>
+            <button onclick="clearChatHistory()" class="hover:underline">清空聊天紀錄</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TROUBLESHOOTING WIZARD MODAL ================= -->
+  <div id="wizardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div class="p-5 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i data-lucide="stethoscope" class="w-5 h-5 text-amber-500"></i>
+          <h3 class="font-bold text-slate-900 dark:text-white text-base">色譜故障徵兆快速診斷工具</h3>
+        </div>
+        <button onclick="toggleWizardModal(false)" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          點選您當前在色譜圖或系統上觀察到的異常徵兆，系統將為您直接過濾出 50 題手冊中最相關的排查解答：
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <button onclick="filterWizard('鬼峰'); toggleWizardModal(false);" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-left space-y-1 transition">
+            <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>👻 鬼峰 / 未知峰</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">空白樣品出現雜質峰、冷凝測試排查</p>
+          </button>
+
+          <button onclick="filterWizard('拖尾'); toggleWizardModal(false);" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-left space-y-1 transition">
+            <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>📉 拖尾峰 (Tailing)</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">活性點吸附、去活不完全、冷凝點</p>
+          </button>
+
+          <button onclick="filterWizard('前沿'); toggleWizardModal(false);" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-left space-y-1 transition">
+            <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>📈 前沿峰 (Fronting)</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">管柱超載 (Column Overload) 解決方案</p>
+          </button>
+
+          <button onclick="filterWizard('基線'); toggleWizardModal(false);" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-left space-y-1 transition">
+            <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>📊 基線向上漂移 / 雜訊</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">柱流失、載氣漏氧、氣體發生器波動</p>
+          </button>
+
+          <button onclick="filterWizard('不出峰'); toggleWizardModal(false);" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-left space-y-1 transition">
+            <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>🚫 進樣後完全不出峰</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">針塞、洩漏、FID滅火、分流比錯誤</p>
+          </button>
+
+          <button onclick="filterWizard('207'); toggleWizardModal(false);" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-left space-y-1 transition">
+            <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>🔬 MS 離子 207/281/355</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">隔墊熱降解或管柱流失矽氧烷碎片</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 text-xs flex items-center space-x-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">通知訊息</span>
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // 1. DATA KNOWLEDGE BASE (ALL 50 QUESTIONS & ANSWERS FROM AGILENT HANDBOOK)
+    const CATEGORIES = [
+      { id: 'all', name: '全部 50 題問答', icon: 'layers' },
+      { id: 'sec1', name: '一、管柱選擇與極性匹配 (Q1-Q7)', icon: 'compass' },
+      { id: 'sec2', name: '二、管柱安裝、切割與老化 (Q8-Q14)', icon: 'wrench' },
+      { id: 'sec3', name: '三、進樣口與汽化管選型維護 (Q15-Q22)', icon: 'sliders' },
+      { id: 'sec4', name: '四、故障排查—鬼峰與雜質干擾 (Q23-Q29)', icon: 'ghost' },
+      { id: 'sec5', name: '五、故障排查—不出峰與低響應 (Q30-Q35)', icon: 'trending-down' },
+      { id: 'sec6', name: '六、故障排查—基線漂移、雜訊與流失 (Q36-Q41)', icon: 'activity' },
+      { id: 'sec7', name: '七、故障排查—異常峰形 (Q42-Q47)', icon: 'bar-chart-2' },
+      { id: 'sec8', name: '八、儀器維護與耗材配置 (Q48-Q50)', icon: 'package' },
+    ];
+
+    const FAQ_DATA = [
+      // SECTION 1
+      {
+        id: 1, categoryId: 'sec1',
+        question: 'Q1：GC 管柱固定相的極性如何分類？',
+        answer: '氣相管柱固定相的極性主要由聚矽氧烷骨架上取代基的化學性質決定：\n• 非極性/弱極性：如 100% 聚二甲基矽氧烷（DB-1, HP-1）或 5% 苯基-95% 聚二甲基矽氧烷（DB-5, HP-5, DB-5ms）。適合分析碳氫化合物、非極性及弱極性有機物。\n• 中等極性：如 14% 氰丙基苯基聚矽氧烷（DB-1701）或 50% 苯基聚矽氧烷（DB-17）。適合農藥殘留、鄰苯二甲酸酯及中等極性化合物分析。\n• 強極性：如 聚乙二醇（PEG，如 DB-WAX, HP-INNOWax, DB-FFAP）或 高比例氰丙基聚矽氧烷（如 CP-Sil 88, HP-88, DB-23）。適合醇類、香氣成分、游離脂肪酸及脂肪酸甲酯（FAMEs）幾何異構體分離。'
+      },
+      {
+        id: 2, categoryId: 'sec1',
+        question: 'Q2：什麼是相比（Phase Ratio, β）？不同 β 值適合分析哪些化合物？',
+        answer: '相比（β）是管柱內徑（dc）與固定相膜厚（df）的比值，計算公式為 β = dc / (4 × df)。相比直接決定了化合物在管柱內的保留能力：\n• β < 100（厚膜柱）：如 0.25mm ID × 1.0μm 或 1.5μm，對揮發性化合物保留能力強，適合分析低沸點、易揮發的物質（如常溫氣體、低級烴類）。\n• β ≈ 250（標準柱）：如 0.30m × 0.25mm, 0.25μm，能兼顧適度沸點範圍內絕大多數常規化合物的分離，為通用型首選。\n• β > 1000（薄膜柱）：如 0.25mm ID × 0.10μm，對化合物保留弱，適合分析高沸點、大分子量或熱敏性化合物，且具備更高的耐溫上限與低流失特性。'
+      },
+      {
+        id: 3, categoryId: 'sec1',
+        question: 'Q3：氣相色譜質譜聯用（GC/MS）為何推薦選用低流失（ms/5MS）管柱？',
+        answer: '高溫下固定相矽氧烷骨架受熱降解產生的環狀低聚物稱為「管柱流失」（Column Bleed）。在 GC/MS 中，流失物進入離子源會被電離並產生特徵碎片離子（如 m/z 207, 281, 355），造成高質譜背景雜訊、降低信噪比（S/N），並可能掩蓋痕量待測物的質譜峰。安捷倫 DB-ms 及 5MS 系列低流失管柱採用芳基（Arylene）插入聚矽氧烷骨架的特殊合成工藝，顯著提高了熱穩定性，流失量比常規管柱降低 6 到 8 倍，能顯著提升 GC/MS 及高靈敏度 GC-MS/MS（TQ）的定量準確性與檢測限。'
+      },
+      {
+        id: 4, categoryId: 'sec1',
+        question: 'Q4：DB-5MS 與 HP-5MS 超低流失管柱有何性能特點？',
+        answer: 'DB-5MS 與 HP-5MS 是安捷倫針對質譜極限潛能開發的超低流失管柱：\n1. 極致低流失：在 325–350 °C 高溫極限下，質譜離子響應遠低於傳統 ms 級管柱，背景干擾降至最低。\n2. 超高惰性：經過嚴苛的活性探針（如高溫下的三甲基磷酸酯、酸鹼性探針）測試，對活性化合物具備極佳的峰形對稱性（低拖尾因子）。\n3. 熱降解抗性：在高溫長時間運作下，仍能維持優異的惰性與固定相結構完整性，延長管柱使用壽命。'
+      },
+      {
+        id: 5, categoryId: 'sec1',
+        question: 'Q5：分析脂肪酸甲酯（FAMEs）時，CP-Sil 88 for FAME、DB-FastFAME 與 HP-88 該如何選擇？',
+        answer: '依據安捷倫脂肪酸分析方案指南：\n• CP-Sil 88 for FAME（100m）：強極性高取代氰丙基固定相，對 C18:1 順反幾何異構體具備最高分離度。其 37 種 FAMEs 的出峰順序與國家標準 GB 5009.168-2016（標準柱 2）及《中國藥典》通則 0713 完全一致，為法規檢測合規首選。\n• DB-FastFAME（60m/90m）：新型鍵合交聯氰丙基芳基固定相，分析速度比傳統 100m 柱快 40%–50%，且在 C18:2 順反區域干擾極少，熱穩定性更高（可達 260 °C）。\n• HP-88（60m/100m）：適合常規複雜 FAMEs 混合物分析。實務上建議採用「DB-FastFAME + CP-Sil 88 for FAME」的雙柱互補策略。'
+      },
+      {
+        id: 6, categoryId: 'sec1',
+        question: 'Q6：CP-Sil 88 for FAME 與通用型 CP-Sil 88 有何差異？',
+        answer: '兩者固定相化學結構均為高取代度氰丙基聚矽氧烷，主要差異在於出場選驗與出峰順序：\n• CP-Sil 88 for FAME：經過 FAME 專用幾何異構體混合物標樣逐批選驗，確保 37 種 FAMEs 的洗脫順序與 GB 5009.168 及中國藥典 0713 標準圖譜 100% 完全一致，避免因微小相位差異導致幾何異構體峰位置顛倒。\n• 通用型 CP-Sil 88：採用常規極性標樣檢測，主要提供多元內徑（如 0.32mm）及短柱規格，常用於二噁英（Dioxins）或一般強極性化合物分析。'
+      },
+      {
+        id: 7, categoryId: 'sec1',
+        question: 'Q7：分析強鹼性化合物（如胺類）時，管柱有何特殊推薦？',
+        answer: '脂肪族胺類與芳香胺類化合物極易與熔融石英管壁的矽醇基或微量酸性位點發生強烈的不可逆吸附，導致嚴重拖尾甚至不出峰。推薦選用安捷倫鹼性去活專用柱，如 CP-Volamin 或 DB-CAM（經過鹼性去活處理的聚乙二醇固定相），能有效抑制胺類吸附，獲得尖銳對稱的層析峰。'
+      },
+
+      // SECTION 2
+      {
+        id: 8, categoryId: 'sec2',
+        question: 'Q8：如何正確切割毛細管管柱端頭？',
+        answer: '切割質量直接影響進樣口與檢測器的流路惰性及峰形對稱性：\n1. 使用專用的寶石切割刀（Gem Cutter）或陶瓷切割片（Ceramic Wafer）。\n2. 在距離管柱端頭約 2–3 cm 處，用切割刀在石英管表面輕輕劃出一道微小切痕（劃線，切勿像鋸木頭般用力切斷）。\n3. 握住切痕兩側，沿管柱軸線方向向外輕拉並折斷。\n4. 務必使用 20 倍放大鏡檢查切口：合格的切口應為平整、垂直於管壁的 90 度平面，無碎屑、鋸齒狀裂口或聚酰亞胺外塗層剝落。'
+      },
+      {
+        id: 9, categoryId: 'sec2',
+        question: 'Q9：管柱安裝在進樣口與檢測器時的深度有何要求？',
+        answer: '不同儀器型號（如 Agilent 7890/8890/6890）對管柱插入深度有嚴格規範：\n• 分流/不分流（S/SL）進樣口：管柱端頭應突出於石墨墊圈頂端特定長度（使用安捷倫對齊工具或標準 4–6 mm），確保管柱開口恰好定位於汽化管出口下方，避免形成死體積。\n• FID 檢測器：管柱應向上穿過噴嘴（Nozzle）底部，直到距離噴嘴出口約 1–2 mm 處，過高會被火焰燒毀，過低會產生死體積導致峰展寬。\n• MS 質譜傳輸線（Transfer Line）：管柱應穿過傳輸線並突出至離子源入口約 1–2 mm。'
+      },
+      {
+        id: 10, categoryId: 'sec2',
+        question: 'Q10：石墨密封墊圈（Graphite Ferrule）與金屬/柔性墊圈該如何選擇？',
+        answer: '• 100% 石墨墊圈（Graphite）：耐高溫（可達 450 °C），材質軟且高密封性。但容易脫落石墨碎屑污染進樣口，且具有吸氣性，不推薦用於 GC/MS。\n• 85% Vespel / 15% 石墨墊圈：硬度較高、可重複使用，適合常規 GC 檢測器及進樣口。由於高溫下會產生熱脹冷縮，安裝後經高溫升溫需重新擰緊螺母以防洩漏。\n• UltiMetal Plus 柔性金屬密封墊圈（Flexible Metal Ferrule）：專為毛細管微流路（CFT）及超高惰性流路設計，不掉屑、零洩漏、不需要重複擰緊，且對活性化合物無吸附。'
+      },
+      {
+        id: 11, categoryId: 'sec2',
+        question: 'Q11：新管柱首次使用前應如何進行正確的老化（Conditioning）？',
+        answer: '安捷倫推薦的標準毛細管柱老化步驟如下：\n1. 先通載氣：將管柱進樣口端接好，暫不連接檢測器（將檢測器端置於柱箱內或死堵）。在室溫下通入高純載氣吹掃 15–30 分鐘，澈底排除管柱內的空氣與氧氣。\n2. 程序升溫老化：設定初始柱溫 50 °C，以 5–10 °C/min 的速率升溫至恒溫使用上限以下 20 °C（例如耐溫 325/350 °C 的管柱，老化設定為 300–310 °C；切勿超過最高恒溫上限）。\n3. 保持時間：在該老化溫度下保持 1–2 小時（或直至基線平穩）。完成老化降溫後，再將管柱出口端連接至檢測器。'
+      },
+      {
+        id: 12, categoryId: 'sec2',
+        question: 'Q12：老化管柱時有哪些關鍵的安全與操作注意事項？',
+        answer: '1. 絕對嚴禁使用氫氣作為老化載氣：若未連接檢測器，氫氣釋放到柱箱密閉空間內累積，遇到高溫加熱絲極易引發爆炸危險！老化時必須選用高純氮氣或氦氣。\n2. 防止氧氣損害：未經載氣吹掃（未排盡氧氣）即高溫加熱，會造成固定相的高溫氧化破壞，導致管柱永久性流失與廢柱。\n3. 質譜端隔離：老化新柱時切勿連接至 MS 離子源，以免流失物污染離子源及倍增管。'
+      },
+      {
+        id: 13, categoryId: 'sec2',
+        question: 'Q13：PLOT 多孔層開管柱的老化方法與 WCOT 液膜柱有何不同？',
+        answer: 'PLOT 柱（如 HP-PLOT Molesieve, Al2O3, GS-Q）內壁塗佈的是多孔固體吸附顆粒，老化機制完全不同：\n1. 緩慢升流速：接通載氣時需緩慢增加壓力/流速（2–3 psi/min），防止突加高氣壓衝刷剝落固定相顆粒。\n2. 室溫吹掃顆粒：在未接檢測器前，先於室溫下用載氣吹掃 5–10 分鐘，吹去表面已脫落的鬆散顆粒，防止顆粒進入 FID 噴嘴或閥件造成堵塞。\n3. 升溫程序：以 5 °C/min 升溫至指定老化溫度（如 HP-PLOT Molesieve 需 300–350 °C 老化 3–4 小時；GS-Q 需 250 °C 老化 8 小時）。'
+      },
+      {
+        id: 14, categoryId: 'sec2',
+        question: 'Q14：管柱耐受性限制有哪些？哪些酸鹼或溶劑不能直接進樣？',
+        answer: 'GC 毛細管柱固定相通常為有機聚矽氧烷或聚乙二醇，其化學耐受極限如下：\n• 禁止進樣強無機酸與無機鹼：如鹽酸、硫酸、硝酸、氫氧化鈉、氫氧化鉀等。無機酸鹼會高溫侵蝕石英管壁及催化切割固定相化學鍵。\n• 禁止進樣全氟酸類：如全氟辛酸（PFOA）、三氟乙酸（TFA，高濃度時），其酸性遠強於常規甲酸/乙酸，會嚴重損傷固定相。\n• 水與極性溶劑：對於非鍵合交聯型管柱，大量水蒸氣或強極性溶劑會造成固定相膜剝落；鍵合交聯型管柱（Bonded/Cross-linked）可耐受水溶劑進樣，但需搭配合適的進樣口程序。'
+      },
+
+      // SECTION 3
+      {
+        id: 15, categoryId: 'sec3',
+        question: 'Q15：分流進樣與不分流進樣汽化管在結構上有何不同？',
+        answer: '• 分流汽化管（Split Liner）：通常為直通型（Straight Tube）或帶有低壓降結構，內部放置超高惰性玻璃棉。玻璃棉的作用是提供巨大的比表面積，促進液體樣品瞬時完全汽化，並混合均勻後快速分流，同時阻擋不揮發基質顆粒。\n• 不分流汽化管（Splitless Liner）：通常設計有單錐（Single Taper）或雙錐（Double Taper）結構。底部縮頸/單錐的作用是引導汽化後的樣品蒸汽聚焦進入管柱入口，減少死體積，防止樣品蒸汽反擴散接觸進樣口頂部金屬件。'
+      },
+      {
+        id: 16, categoryId: 'sec3',
+        question: 'Q16：汽化管內帶玻璃棉（Glass Wool）與不帶玻璃棉有何優缺點？',
+        answer: '帶玻璃棉 UI 汽化管：\n• 優點：促進樣品混勻與汽化；捕捉樣品中的不揮發性懸浮雜質與不溶物，保護管柱柱頭免受污染，延長管柱壽命；進樣重現性（RSD%）顯著優於無棉汽化管。\n• 適用：農殘、食品、環境等基質較髒的複雜樣品。\n\n不帶玻璃棉汽化管：\n• 優點：完全排除玻璃棉可能帶來的微量活性位點。\n• 適用：基質極度乾淨的樣品，或熱敏性極強、極易在玻璃棉表面催化分解的化合物。'
+      },
+      {
+        id: 17, categoryId: 'sec3',
+        question: 'Q17：什麼是超高惰性（Ultra Inert, UI）汽化管？它能解決什麼問題？',
+        answer: '常規去活汽化管表面仍殘留有活性矽醇基，對極性、酸鹼性敏感待測物（如有機磷農藥、菊酯類農藥、酸性溶劑殘留、胺類）會產生化學吸附或高溫催化分解，造成峰拖尾、響應值降低、低濃度線性彎曲及重現性差。安捷倫 UI 汽化管採用氣相沉積（Vapor Deposition）去活技術，將汽化管玻璃本體及內部玻璃棉的活性降至最低，大幅提升痕量活性待測物的回收率與峰形對稱性。'
+      },
+      {
+        id: 18, categoryId: 'sec3',
+        question: 'Q18：什麼是底部玻璃砂芯汽化管？它適合哪些樣品？',
+        answer: '底部玻璃砂芯汽化管（Frit Liner）是以超高惰性多孔玻璃砂芯替代傳統玻璃棉：\n• 優勢：砂芯結構極度均勻且固定，不會像人工填充玻璃棉般發生位移或疏密不一；對容易吸附的農藥（如菊酯類）、有機酸等響應顯著高於玻璃棉，且耐污染壽命可延長 2 到 3 倍（例如蔬菜蔬果樣品可達 300 針進樣）。'
+      },
+      {
+        id: 19, categoryId: 'sec3',
+        question: 'Q19：如何選擇進樣口隔墊（Septa）？BTO 隔墊有何特點？',
+        answer: '隔墊必須具備良好的密封性、耐高溫性及低流失性：\n• Agilent BTO 隔墊（Bleed and Temperature Optimized）：最高耐溫可達 400 °C，經專利不粘連處理，高溫下流失極低（不產生矽氧烷鬼峰），適合高靈敏度 GC/MS 分析。\n• 長壽命隔墊（Long Life Septa）：耐溫達 350 °C，適合自動進樣器進行數百次連續穿刺打針。\n• 隔墊吹掃（Septum Purge）：進樣口必須保持 3–5 mL/min 的隔墊吹掃流速，將隔墊受熱釋放的微量氣體及穿刺碎屑及時吹出系統。'
+      },
+      {
+        id: 20, categoryId: 'sec3',
+        question: 'Q20：分流平板（Gold Seal）的作用是什麼？何時需要更換？',
+        answer: '分流平板位於進樣口底部，直接承接汽化後的樣品蒸汽並連接管柱頭。其表面為鍍金或經 UltiMetal Plus 去活處理的高平整度金屬盤：\n• 作用：提供進樣口底部的氣密性密封，並將未進入管柱的剩餘蒸汽經分流出口排出。\n• 更換時機：當分流平板被高沸點基質焦化污染、出現嚴重活性吸附（導致響應低）、或表面刮傷造成進樣口泄漏測試不通過時，應及時更換。'
+      },
+      {
+        id: 21, categoryId: 'sec3',
+        question: 'Q21：UltiMetal Plus 去活處理對進樣口金屬部件有何提升？',
+        answer: 'UltiMetal Plus 是安捷倫專利的金屬表面超惰性去活工藝。應用於分流平板、MMI 頂部插件及 CFT 微流路接頭等金屬表面時，能在金屬表面形成層狀惰性保護膜，徹底阻斷金屬離子對敏感化合物（如有機硫、有機磷、熱敏農藥）的催化分解與吸附。'
+      },
+      {
+        id: 22, categoryId: 'sec3',
+        question: 'Q22：多功能進樣口（MMI）在大體積進樣時應選用何種汽化管？',
+        answer: '多功能進樣口（Multimode Inlet, MMI）支援大體積程式升溫進樣（PTV/LVI）。進行大體積進樣時，應選用 帶淺凹坑或專用溶劑 vent 結構的 2mm 或 4mm 超高惰性汽化管，以適應溶劑低溫注入、蒸發排空及高溫快速汽化傳輸過程。'
+      },
+
+      // SECTION 4
+      {
+        id: 23, categoryId: 'sec4',
+        question: 'Q23：什麼是鬼峰（Ghost Peaks）？其常見來源有哪些？',
+        answer: '鬼峰是指在未進樣或僅進樣純溶劑空白時，色譜圖上出現的非預期雜質吸收峰。常見來源包括：\n1. 載氣不純或氣體管路污染。\n2. 進樣口隔墊高溫流失或隔墊碎屑掉入汽化管。\n3. 汽化管、分流平板或進樣口組件污染。\n4. 管柱前段殘留高沸點基質（上次進樣未洗脫組分）。\n5. 進樣針或溶劑瓶/樣品瓶墊污染。'
+      },
+      {
+        id: 24, categoryId: 'sec4',
+        question: 'Q24：如何進行「不進樣空白」測試以排查鬼峰來源？',
+        answer: '不進樣空白（No-injection Blank）是診斷系統污染的最核心方法：\n1. 在 GC 操作軟體中啟動程序升溫分析方法，但不觸發自動進樣針進樣（進樣量設為 0 或手動啟動 Run）。\n2. 結果判讀：\n• 若依然出現鬼峰：說明鬼峰來自氣相系統內部（載氣、隔墊/汽化管污染、管柱殘留流失），與溶劑及樣品針無關。\n• 若基線非常乾淨：說明鬼峰來源於溶劑純度、樣品瓶墊萃取物、洗針溶劑或進樣針污染。'
+      },
+      {
+        id: 25, categoryId: 'sec4',
+        question: 'Q25：溶劑空白出現鬼峰時應如何處理？',
+        answer: '若不進樣空白無鬼峰，但進樣 1 µL 純溶劑時出現鬼峰：\n1. 更換更高純度（色譜純/農殘級）的溶劑試劑。\n2. 更換新的樣品瓶與 Teflon/矽膠樣品瓶墊（避免溶劑蒸氣溶解瓶墊增塑劑）。\n3. 用純溶劑澈底清洗自動進樣針及洗針瓶。\n4. 檢查溶劑極性是否與管柱極性嚴重不匹配，導致進樣口歷史殘留物被強溶劑洗脫出來。'
+      },
+      {
+        id: 26, categoryId: 'sec4',
+        question: 'Q26：質譜空白圖譜中出現 m/z 207, 281, 355 碎片的來源是什麼？',
+        answer: '在 GC/MS 檢測中，典型的矽氧烷特徵離子 m/z 207, 281, 355 代表聚二甲基矽氧烷（PDMS）的環狀三聚體（D3）、四聚體（D4）及五聚體（D5）碎片。\n來源診斷：主要來自 進樣口隔墊的高溫熱降解流失（若隔墊吹掃關閉或碎屑掉入汽化管），或是 管柱固定相在高溫或氧氣破壞下的矽氧烷骨架流失。'
+      },
+      {
+        id: 27, categoryId: 'sec4',
+        question: 'Q27：隔墊屑掉入汽化管會造成什麼現象？如何防止？',
+        answer: '• 故障現象：進樣針穿刺導致矽膠碎屑掉入高溫汽化管底部，碎屑在高溫下持續熱裂解，釋放矽氧烷氣體，導致基線大幅漂移、頻繁出現寬大的鬼峰（圓丘峰），並造成活性化合物嚴重吸附拖尾。\n• 預防措施：使用安捷倫帶不粘連塗層的 BTO/Long Life 隔墊；使用高品質無毛刺進樣針；定期更換汽化管；確保隔墊吹掃氣流（3–5 mL/min）正常開啟。'
+      },
+      {
+        id: 28, categoryId: 'sec4',
+        question: 'Q28：什麼是冷凝測試（Condensation Test）？如何執行？',
+        answer: '冷凝測試用於判斷鬼峰是由載氣/進樣口污染引起，還是管柱本身殘留：\n1. 將柱溫箱降至低溫（如 40 °C）並保持較長時間（如 30–60 分鐘），使載氣或進樣口中的低揮發性雜質充分在管柱頭「冷凝富集」。\n2. 啟動程序升溫至高溫，觀察層析圖。\n3. 判讀：若冷凝保持時間越長，升溫後鬼峰高度越大幅度增加，則 100% 確定鬼峰來自 載氣管路或進樣口前端 的持續微量污染。'
+      },
+      {
+        id: 29, categoryId: 'sec4',
+        question: 'Q29：高溫分析石油烯烴（C10–C50）時產生鬼峰的原因與對策是什麼？',
+        answer: '• 原因：分析 C10–C50 等高沸點石油烴時，若進樣口溫度（如 370 °C）或柱溫箱終溫（如 380 °C）不夠高，或是高沸點殘留組分未能在當前運行時間內完全洗脫，殘留物會在下一次分析中緩慢出峰，形成寬矮的丘狀鬼峰。\n• 對策：適當提高進樣口與柱溫箱終溫；在程序升溫末端增加 5–10 分鐘的高溫烘烤（Run Time Extension）；或定期對管柱進行切頭與高溫老化。'
+      },
+
+      // SECTION 5
+      {
+        id: 30, categoryId: 'sec5',
+        question: 'Q30：樣品進樣後完全不出峰，排查思路為何？',
+        answer: '當進樣後層析圖完全呈一條直線、無任何化合物出峰時，依據安捷倫排查邏輯應按以下順序檢查：\n1. 檢查進樣針與自動進樣器：進樣針是否堵塞？針芯是否斷裂？吸樣過程是否有氣泡導致未吸入樣品？\n2. 檢查載氣與氣流：柱前壓是否建立？柱流速是否為零？管柱是否在進樣口或檢測器端斷裂？\n3. 檢查進樣口狀態：分流比是否被錯誤設定為極大值（如 1000:1）？進樣口是否存在巨大洩漏？\n4. 檢查檢測器狀態：FID 火焰是否熄滅？（檢查 FID 溫度是否 >150 °C，信號值是否有 10–20 pA 的底噪）；MS 燈絲是否燒毀或未開啟？'
+      },
+      {
+        id: 31, categoryId: 'sec5',
+        question: 'Q31：待測物在流路中被吸附會導致哪些不良現象？',
+        answer: '樣品流路（汽化管、分流平板、管柱頭）存在活性位點時，待測物會發生非特異性化學吸附，引發四種典型故障：\n1. 峰拖尾（Tailing）：極性/酸鹼性待測物洗脫受阻。\n2. 響應低/靈敏度差：低濃度樣品被完全吸附，導致檢測限變差。\n3. 定量重現性極差（高 RSD%）：連續進樣時吸附量波動。\n4. 校正曲線低端彎曲：低濃度點響應嚴重偏低，線性相關係數（R²）不佳。'
+      },
+      {
+        id: 32, categoryId: 'sec5',
+        question: 'Q32：農藥或活性極性化合物響應低的原因是什麼？',
+        answer: '有機磷（如氧樂果、乙醯甲胺磷）、有機氯或菊酯類農藥，以及有機酸、酚類，均屬於熱敏性或高度活性化合物。響應低的根本原因是 進樣口高溫催化分解或玻璃棉/汽化管/金屬平板表面吸附。解決方法為：全面更換為 超高惰性（UI）帶玻璃棉/砂芯汽化管、UltiMetal Plus 分流平板及 UI 管柱，構建無活性點的超惰性樣品流路。'
+      },
+      {
+        id: 33, categoryId: 'sec5',
+        question: 'Q33：如何排查進樣口系統的氣密性與洩漏問題？',
+        answer: '1. 儀器自動洩漏測試：Agilent 7890/8890 具備自檢功能，可在維護功能表執行 Inlet Leak & Restriction Test（進樣口洩漏與限制測試）。\n2. 手動排查：使用安捷倫電子檢漏儀（G2659A 手持式氦氣/氫氣檢漏儀）逐一檢查隔墊螺帽、汽化管 O 型圈、分流出口接頭及管柱螺帽。切勿使用肥皂水/洗潔精塗抹進樣口，否則液體滲入會造成嚴重的系統污染！'
+      },
+      {
+        id: 34, categoryId: 'sec5',
+        question: 'Q34：進樣口分流比設定不當對檢測響應有何影響？',
+        answer: '• 分流比過大（如 500:1）：絕大部分樣品被分流氣體吹出廢氣口，進入管柱的樣品極少，導致痕量組分響應極低甚至不出峰。\n• 不分流進樣（Splitless）開啟時間（Purge Time）過短：若不分流閥在 0.1 分鐘即開啟分流，樣品蒸汽尚未完全轉移至管柱就被吹走，導致高沸點組分響應嚴重丟失。通常不分流開啟時間設定為 0.5–1.0 分鐘。'
+      },
+      {
+        id: 35, categoryId: 'sec5',
+        question: 'Q35：超高惰性樣品流路（UI Flow Path）如何提升低濃度痕量分析的響應？',
+        answer: '超高惰性樣品流路整合了 UI 汽化管 + UltiMetal Plus 分流平板 + UI 金屬密封墊圈 + J&W Ultra Inert 管柱 + MS 惰性離子源。透過全流路表面沉積惰性矽化層，徹底阻斷了待測物與任何金屬或石英位點的接觸，使 10 ppb 甚至 1 ppb 級別的活性化合物（如敵敵畏、三唑磷等）依然能獲得尖銳對稱的層析峰與高信噪比。'
+      },
+
+      // SECTION 6
+      {
+        id: 36, categoryId: 'sec6',
+        question: 'Q36：什麼是色譜圖的基線雜訊（Noise）與基線漂移（Drift）？',
+        answer: '• 基線雜訊（Noise）：指基線在短時間內（數秒至數分鐘）發生的高頻無規則上下波動，影響極低濃度峰的辨識與信噪比（S/N）計算。\n• 基線漂移（Drift）：指基線在較長時間（如整場升溫程序中）呈現單調上升或下降的緩慢變化趨勢。'
+      },
+      {
+        id: 37, categoryId: 'sec6',
+        question: 'Q37：管柱正常流失（Column Bleed）的機理是什麼？',
+        answer: '在高溫下，聚矽氧烷固定相聚合物末端或主鏈發生熱重排與「解聚回咬反應」（Backbiting Reaction），形成環狀矽氧烷小分子（如 D3, D4）。這些小分子隨載氣洗脫進入檢測器即形成正常流失。程序升溫時，隨著柱溫升高，流失速率呈指數級增加，因此層析圖末端基線會自然向上彎曲漂移。'
+      },
+      {
+        id: 38, categoryId: 'sec6',
+        question: 'Q38：載氣中的氧氣與水份對管柱固定相會造成什麼損害？',
+        answer: '氧氣是管柱高溫下的「頭號殺手」！當柱溫 >100 °C 時，載氣中微量的氧氣會高溫催化聚矽氧烷主鏈及聚乙二醇（PEG）發生劇烈氧化斷裂，導致：\n1. 固定相大量流失，基線極度上升且出現嚴重雜訊。\n2. 固定相失活性，管柱柱效大幅下降，所有組分出現嚴重拖尾。\n3. 管柱壽命急劇縮短甚至直接報廢。強極性管柱（如 CP-Wax 52CB, DB-WAX）對氧氣極度敏感。'
+      },
+      {
+        id: 39, categoryId: 'sec6',
+        question: 'Q39：如何評判升溫過程中的基線漂移是否在正常範圍內？',
+        answer: '依據安捷倫內部參考規範，在標準程序升溫條件下：\n• FID 檢測器：完整程序升溫過程中，管柱流失導致的基線升高幅度應 < 50 pA（低流失 MS 柱通常在 2–10 pA 以內）。\n• 若升溫時基線漂移高達數百 pA，或在高溫段出現劇烈波動，說明系統存在 載氣漏氧、管柱未老化充分或固定相已遭受氧化破壞。'
+      },
+      {
+        id: 40, categoryId: 'sec6',
+        question: 'Q40：基線出現鋸齒狀或無規則波動時，應如何排查氣體與檢測器？',
+        answer: '1. 排查氣體發生器：空氣發生器或氫氣發生器壓力輸出不穩定，會直接導致 FID 火焰燃燒不穩，產生波浪狀或鋸齒狀基線雜訊。可暫時將發生器切換為高純鋼瓶氣體進行對比測試。\n2. 檢查檢測器污染：FID 噴嘴（Nozzle）或收集極（Collector）沉積了二氧化矽碎屑或積碳時，會產生高雜訊與突發性尖銳刺峰（Spikes）。需關機清洗或更換噴嘴。\n3. 檢查氣體純化管：氣體捕集阱飽和或失效會釋放雜質，需及時更換。'
+      },
+      {
+        id: 41, categoryId: 'sec6',
+        question: 'Q41：氣體純化管（Gas Purifier）的作用是什麼？多久需要更換？',
+        answer: '氣體純化管安裝於載氣與檢測器氣源入口前，用於深度清除氣體中的微量水分、氧氣及烴類雜質（確保載氣純度達 99.9995% 以上）。安捷倫指示型氣體純化管（如 Ultra Clean Gas Filter）具有顏色指示功能：\n當氧氣/水分捕集阱填料顏色發生轉變（或使用滿 1 年、或更換 10 瓶鋼瓶氣體後），必須立即更換濾芯，以保護管柱與質譜離子源。'
+      },
+
+      // SECTION 7
+      {
+        id: 42, categoryId: 'sec7',
+        question: 'Q42：拖尾峰（Tailing Peak）的常見原因與相應的排除方法是什麼？',
+        answer: '拖尾峰是指層析峰前沿陡峭、後沿較平緩的不對稱峰。原因與對策如下：\n• 活性組分拖尾：系統存在活性位點吸附。對策：更換 UI 汽化管、切割管柱前段 10–20 cm、更換超高惰性管柱。\n• 低沸點組分拖尾：溶劑與管柱極性不匹配，溶劑聚焦效應不夠。對策：調整初始柱溫或選用保留隙柱。\n• 高沸點組分拖尾：進樣口或傳輸線存在高溫冷凝點。對策：適當提高進樣口/檢測器/傳輸線溫度。\n• 所有組分均拖尾：管柱安裝長度不正確、切割端頭不平整。對策：重新正確切割並安裝管柱。'
+      },
+      {
+        id: 43, categoryId: 'sec7',
+        question: 'Q43：前沿峰（Fronting Peak）通常是由什麼原因引起的？',
+        answer: '前沿峰是指層析峰後沿陡峭、前沿較平緩的不對稱峰。最常見的原因是 管柱過載（Column Overload）：\n• 原因：注入管柱的待測物質量超過了固定相的局部溶解容量，導致過量待測物提前沿管壁移動。\n• 對策：將樣品稀釋 10 倍後重新進樣；提高分流比（如從 10:1 提高到 50:1）；或更換為更大內徑/更厚膜厚的管柱以增加柱容量。'
+      },
+      {
+        id: 44, categoryId: 'sec7',
+        question: 'Q44：分叉峰/雙峰（Split Peaks）出現的原因是什麼？',
+        answer: '1. 進樣技術不良：手動進樣時打針速度太慢，導致樣品分兩次汽化進入管柱。\n2. 管柱頭受損或安裝不當：柱頭塗層剝落、切口極度不平整或汽化管底部積聚焦化雜質。\n3. 溶劑與固定相極性嚴重不匹配。'
+      },
+      {
+        id: 45, categoryId: 'sec7',
+        question: 'Q45：溶劑與管柱極性不匹配時，為什麼會導致峰形裂分？',
+        answer: '• 機理：在不分流進樣且初始柱溫低於溶劑沸點時，大量溶劑蒸汽在管柱頭冷凝形成液膜（溶劑效應）。若溶劑極性與固定相極性差異極大（如用強極性溶劑甲醇進樣到非極性 DB-1 柱上），溶劑液膜無法形成均勻潤濕的薄膜，而是聚集成不連續的液滴。待測物分散溶解於不同液滴中，洗脫時即形成裂分峰或平頂分叉峰。\n• 對策：更換與管柱極性相近的溶劑；或在管柱前端連接一段 1–5 米的去活 保留隙柱（Retention Gap）。'
+      },
+      {
+        id: 46, categoryId: 'sec7',
+        question: 'Q46：什麼是保留隙柱（Retention Gap / Guard Column）？其作用為何？',
+        answer: '保留隙柱是一段沒有塗佈固定相固定液的去活石英毛細管（通常長 1–5 米），透過 CFT 微流路壓差接頭（如 Ultimate Union）連接於管柱前端：\n• 作用 1（保護柱）：阻擋樣品中的不揮發性基質殘留，保護分析柱免受污染。維護時只需剪短保留隙柱，無需剪短昂貴的分析柱。\n• 作用 2（克服溶劑效應不匹配）：提供液體溶劑平穩帶狀鋪展的空間，消除因溶劑極性不匹配產生的峰裂分現象。'
+      },
+      {
+        id: 47, categoryId: 'sec7',
+        question: 'Q47：PLOT 柱出現峰拖尾或過載現象時，應如何調整？',
+        answer: 'PLOT 柱（多孔層開管柱）的吸附容量與 WCOT 液膜柱不同。當 PLOT 柱過載時，層析峰通常 不呈現前沿峰，而是呈現嚴重的拖尾峰。若 PLOT 柱上活性化合物或烴類出現嚴重拖尾，應適當降低進樣量（加大分流比），或適當提高初始分析溫度。'
+      },
+
+      // SECTION 8
+      {
+        id: 48, categoryId: 'sec8',
+        question: 'Q48：氣相色譜質譜聯用儀的真空泵油與油霧過濾器維護週期為何？',
+        answer: '• 前級機械雙級旋轉真空泵（Rotary Vane Pump）：應每 6 個月檢查一次泵油顏色與油位。若泵油變黃、變暗或混濁，必須及時更換（使用安捷倫指定的清亮機械泵油）。\n• 油霧過濾器（Oil Mist Filter）：用於捕捉泵出口排出的微量油霧。應每 12 個月更換一次濾芯，防止油霧噴出污染實驗室空氣。'
+      },
+      {
+        id: 49, categoryId: 'sec8',
+        question: 'Q49：預防性維護包（Preventive Maintenance Kits）包含哪些核心耗材？',
+        answer: '安捷倫 QuickPick 預防性維護包整合了進樣口日常維護所需的全部耗材，避免單獨採購遺漏：\n• 分流 PM 工具包（5188-6496）：包含 11mm BTO 隔墊、超高惰性分流汽化管（帶玻璃棉）、氟碳 O 型圈、帶墊圈的 UI 金屬分流平板及專用替換扳手。\n• 不分流 PM 工具包（5188-6497）：包含 BTO 隔墊、UI 單錐不分流汽化管、O 型圈及分流平板。'
+      },
+      {
+        id: 50, categoryId: 'sec8',
+        question: 'Q50：如何建構一套完整的安捷倫 GC 必備耗材配置方案？',
+        answer: '依據安捷倫 workflow 必備耗材配置方案，一個規範的 GC/GC-MS 實驗室應儲備以下四大類核心耗材：\n1. 進樣口高消耗品：11mm BTO 隔墊（5183-4757）、UI 帶玻璃棉分流/不分流汽化管（5190-2295 / 5190-2293）、驗證不粘連氟碳 O 型圈（5188-5365）、UI 金屬分流平板（5190-6144）。\n2. 管柱連接件：UltiMetal Plus 柔性金屬密封墊圈、85%/15% Vespel/石墨墊圈（5181-3323）、管柱柱螺帽（5181-8830）、寶石切割刀。\n3. 氣體淨化與氣密性：Ultra Clean 氣體純化管濾芯、手持式電子檢漏儀。\n4. 維護工具與質譜備件：管柱安裝預裝配對齊工具（G3440-80218/80217）、FID 噴嘴清潔刷、機械泵油及質譜離子源清潔工具包。'
+      }
+    ];
+
+    // 2. STATE MANAGEMENT
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let openAccordionId = null;
+    let chatHistory = [];
+
+    const AI_SYSTEM_INSTRUCTION = `
+    你是一位安捷倫（Agilent Technologies）氣相色譜與質譜（GC/GC-MS）資深應用專家與工程師。
+    你的使命是依據安捷倫氣相色譜 50 題問答指南，精準解答用戶關於 GC/GC-MS 色譜柱選型（極性、膜厚、相比 β）、管柱安裝與切割、新柱老化規範、進樣口 UI 汽化管與隔墊保養、鬼峰（m/z 207/281/355 矽氧烷）、峰形異常（拖尾峰、前沿峰、峰裂分）及系統維護等問題。
+
+    官方知識庫（50 題彙整）：
+    ${JSON.stringify(FAQ_DATA.map(f => ({ Q: f.question, A: f.answer })))}
+
+    回答準則：
+    1. 使用繁體中文，專業、嚴謹、條理清晰。
+    2. 優先引述安捷倫的專業耗材名稱（如 UI 汽化管、BTO 隔墊、UltiMetal Plus 分流平板、CP-Sil 88, DB-FastFAME, DB-5MS）。
+    3. 故障診斷時請按「原因判讀 -> 實務步驟 -> 預防對策」結構回答。
+    `;
+
+    // 3. INITIALIZATION
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryNav();
+      renderFAQList();
+      lucide.createIcons();
+
+      const searchInput = document.getElementById('searchInput');
+      const mobileSearchInput = document.getElementById('mobileSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      function handleSearchUpdate(val) {
+        searchQuery = val.trim().toLowerCase();
+        searchInput.value = val;
+        mobileSearchInput.value = val;
+        
+        if (searchQuery.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+          document.getElementById('searchFilterTag').classList.remove('hidden');
+          document.getElementById('searchFilterTag').classList.add('flex');
+          document.getElementById('currentSearchKey').textContent = searchQuery;
+        } else {
+          clearSearchBtn.classList.add('hidden');
+          document.getElementById('searchFilterTag').classList.add('hidden');
+        }
+        renderFAQList();
+      }
+
+      searchInput.addEventListener('input', (e) => handleSearchUpdate(e.target.value));
+      mobileSearchInput.addEventListener('input', (e) => handleSearchUpdate(e.target.value));
+      clearSearchBtn.addEventListener('click', () => handleSearchUpdate(''));
+
+      // Theme toggle
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      themeToggleBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        const isDark = document.documentElement.classList.contains('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      });
+
+      if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+
+      // Check URL Hash for deep links
+      if (window.location.hash) {
+        const id = parseInt(window.location.hash.replace('#q-', ''));
+        if (!isNaN(id)) {
+          openAccordionId = id;
+          renderFAQList();
+        }
+      }
+    });
+
+    // 4. RENDERING FUNCTIONS
+    function renderCategoryNav() {
+      const sidebarNav = document.getElementById('sidebarCategoryNav');
+      sidebarNav.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        const count = cat.id === 'all' ? FAQ_DATA.length : FAQ_DATA.filter(f => f.categoryId === cat.id).length;
+
+        return `
+          <button 
+            onclick="setCategory('${cat.id}')"
+            class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition ${
+              isActive 
+                ? 'bg-blue-600 text-white font-semibold shadow-sm' 
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+            }"
+          >
+            <span class="flex items-center space-x-2 truncate">
+              <i data-lucide="${cat.icon}" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">${cat.name}</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'} shrink-0">
+              ${count}
+            </span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderFAQList() {
+      const container = document.getElementById('faqAccordionContainer');
+      const badge = document.getElementById('activeCategoryBadge');
+      const countEl = document.getElementById('resultsCount');
+
+      const catObj = CATEGORIES.find(c => c.id === activeCategory);
+      badge.textContent = catObj ? catObj.name : '全部 50 題問答';
+
+      const filtered = FAQ_DATA.filter(item => {
+        const matchesCat = activeCategory === 'all' || item.categoryId === activeCategory;
+        const matchesQuery = searchQuery === '' || 
+          item.question.toLowerCase().includes(searchQuery) || 
+          item.answer.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesQuery;
+      });
+
+      countEl.textContent = `共 ${filtered.length} 個符合的題項`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 dark:text-slate-200 mb-1 text-sm">找不到符合的問答或色譜術語</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">嘗試搜尋其他關鍵字（如：鬼峰、207、拖尾、FAMEs、老化...）或詢問 AI</p>
+            <button onclick="toggleAiDrawer(true)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition shadow">
+              詢問 Gemini GC 色譜專家
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isOpen = openAccordionId === item.id;
+        const categoryObj = CATEGORIES.find(c => c.id === item.categoryId);
+
+        return `
+          <div id="q-${item.id}" class="bg-white dark:bg-slate-900 border ${isOpen ? 'border-blue-500 dark:border-blue-500 shadow-md ring-1 ring-blue-500/20' : 'border-slate-200 dark:border-slate-800'} rounded-2xl transition duration-200 overflow-hidden">
+            <button 
+              onclick="toggleAccordion(${item.id})"
+              class="w-full p-5 text-left flex items-start justify-between space-x-4 focus:outline-none"
+            >
+              <div class="space-y-1.5 flex-1">
+                <div class="flex items-center space-x-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+                    ${categoryObj ? categoryObj.name.split(' ')[0] : '安捷倫色譜指南'}
+                  </span>
+                </div>
+                <h3 class="font-semibold text-slate-900 dark:text-white text-base leading-snug">
+                  ${highlightMatch(item.question, searchQuery)}
+                </h3>
+              </div>
+              <div class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400' : ''}">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </div>
+            </button>
+            
+            ${isOpen ? `
+              <div class="px-5 pb-5 pt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/60 mt-1">
+                <div class="pt-2 whitespace-pre-wrap font-sans space-y-2">${highlightMatch(item.answer, searchQuery)}</div>
+                
+                <!-- Helpful / Share Action Bar -->
+                <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                  <div class="flex items-center space-x-3">
+                    <span>此排查解答是否有幫助？</span>
+                    <button onclick="voteHelpful(${item.id}, true)" class="hover:text-blue-600 dark:hover:text-blue-400 flex items-center space-x-1 px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 transition">
+                      <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+                      <span>很有幫助</span>
+                    </button>
+                    <button onclick="voteHelpful(${item.id}, false)" class="hover:text-blue-600 dark:hover:text-blue-400 flex items-center space-x-1 px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 transition">
+                      <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i>
+                      <span>需要補充</span>
+                    </button>
+                  </div>
+
+                  <button onclick="copyFaqLink(${item.id})" class="hover:text-slate-700 dark:hover:text-slate-200 flex items-center space-x-1">
+                    <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                    <span>複製本題連結</span>
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function highlightMatch(text, query) {
+      if (!query) return text;
+      const regex = new RegExp(`(${query})`, 'gi');
+      return text.replace(regex, '<mark class="bg-amber-200 dark:bg-amber-800/70 dark:text-amber-100 px-0.5 rounded">$1</mark>');
+    }
+
+    // 5. INTERACTION CONTROLLERS
+    function setCategory(catId) {
+      activeCategory = catId;
+      renderCategoryNav();
+      renderFAQList();
+    }
+
+    function toggleAccordion(id) {
+      openAccordionId = openAccordionId === id ? null : id;
+      renderFAQList();
+    }
+
+    function quickSymptomSearch(term) {
+      const searchInput = document.getElementById('searchInput');
+      searchInput.value = term;
+      searchInput.dispatchEvent(new Event('input'));
+    }
+
+    function filterWizard(term) {
+      activeCategory = 'all';
+      renderCategoryNav();
+      quickSymptomSearch(term);
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('mobileSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchFilterTag').classList.add('hidden');
+      renderFAQList();
+    }
+
+    function resetFilters() {
+      activeCategory = 'all';
+      clearSearch();
+      renderCategoryNav();
+    }
+
+    function voteHelpful(id, positive) {
+      showToast(positive ? '感謝回饋！這有助於優化色譜知識庫' : '感謝回饋，建議可透過 AI 專家獲取更多補充');
+    }
+
+    function copyFaqLink(id) {
+      const url = `${window.location.origin}${window.location.pathname}#q-${id}`;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('已複製第 Q' + id + ' 題問答專屬連結至剪貼簿');
+      }).catch(() => {
+        const dummy = document.createElement('input');
+        document.body.appendChild(dummy);
+        dummy.value = url;
+        dummy.select();
+        document.execCommand('copy');
+        document.body.removeChild(dummy);
+        showToast('已複製第 Q' + id + ' 題問答專屬連結至剪貼簿');
+      });
+    }
+
+    function toggleAiDrawer(show) {
+      const drawer = document.getElementById('aiDrawer');
+      const backdrop = document.getElementById('aiDrawerBackdrop');
+      const panel = document.getElementById('aiDrawerPanel');
+
+      if (show) {
+        drawer.classList.remove('pointer-events-none');
+        backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        panel.classList.remove('translate-x-full');
+        document.getElementById('chatInput').focus();
+      } else {
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        panel.classList.add('translate-x-full');
+        setTimeout(() => drawer.classList.add('pointer-events-none'), 300);
+      }
+    }
+
+    function toggleWizardModal(show) {
+      const modal = document.getElementById('wizardModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+    // 6. GEMINI AI CHAT LOGIC
+    function sendQuickPrompt(promptText) {
+      document.getElementById('chatInput').value = promptText;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    function appendMessage(role, text) {
+      const chatMessages = document.getElementById('chatMessages');
+      const isUser = role === 'user';
+      
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `flex items-start space-x-2.5 ${isUser ? 'justify-end' : ''}`;
+
+      if (isUser) {
+        msgDiv.innerHTML = `
+          <div class="bg-blue-600 text-white rounded-2xl rounded-tr-none p-3 max-w-[85%] text-sm shadow-sm">
+            ${escapeHtml(text)}
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 font-bold text-xs">
+            您
+          </div>
+        `;
+      } else {
+        msgDiv.innerHTML = `
+          <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shrink-0 mt-0.5">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+          </div>
+          <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none p-3.5 text-slate-800 dark:text-slate-200 max-w-[85%] text-sm border border-slate-200/60 dark:border-slate-700/60 whitespace-pre-wrap leading-relaxed">
+            ${escapeHtml(text)}
+          </div>
+        `;
+      }
+
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function appendTypingIndicator() {
+      const chatMessages = document.getElementById('chatMessages');
+      const indicator = document.createElement('div');
+      indicator.id = 'aiTypingIndicator';
+      indicator.className = 'flex items-start space-x-2.5';
+      indicator.innerHTML = `
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shrink-0 mt-0.5">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+        </div>
+        <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none p-4 text-slate-400 max-w-[85%] text-sm border border-slate-200/60 dark:border-slate-700/60 flex items-center space-x-1">
+          <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></span>
+          <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+          <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+        </div>
+      `;
+      chatMessages.appendChild(indicator);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function removeTypingIndicator() {
+      const indicator = document.getElementById('aiTypingIndicator');
+      if (indicator) indicator.remove();
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('chatInput');
+      const userText = inputEl.value.trim();
+      if (!userText) return;
+
+      inputEl.value = '';
+      appendMessage('user', userText);
+
+      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+      appendTypingIndicator();
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: chatHistory,
+          systemInstruction: { parts: [{ text: AI_SYSTEM_INSTRUCTION }] }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        removeTypingIndicator();
+
+        if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
+          const aiReply = data.candidates[0].content.parts[0].text;
+          appendMessage('model', aiReply);
+          chatHistory.push({ role: 'model', parts: [{ text: aiReply }] });
+        } else {
+          appendMessage('model', '安捷倫 AI 客服系統繁忙中，請嘗試開啟左側障礙診斷工具獲得答案。');
+        }
+
+      } catch (err) {
+        removeTypingIndicator();
+        console.error(err);
+        appendMessage('model', '網路連線異常，請稍後重試。');
+      }
+    }
+
+    function clearChatHistory() {
+      chatHistory = [];
+      document.getElementById('chatMessages').innerHTML = `
+        <div class="flex items-start space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shrink-0 mt-0.5">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+          </div>
+          <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none p-3.5 text-slate-800 dark:text-slate-200 max-w-[85%] border border-slate-200/60 dark:border-slate-700/60">
+            對話紀錄已清空，請隨時詢問任何安捷倫氣相色譜相關技術問題！
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
